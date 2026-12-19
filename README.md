@@ -4,7 +4,7 @@ Ijtimoiy tarmoqlardagi ommaviy (public) videolarni telefon galereyasiga yuklab b
 
 ## Yuklab olish
 
-APK fayllar **[Releases](../../releases)** bo'limida.
+APK fayllar **[APK](APK)** papkasida. Faylni oching va **Download** (⬇) tugmasini bosing.
 
 | Fayl | Kimga |
 |---|---|
