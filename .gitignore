@@ -1,0 +1,10 @@
+# Imzo kaliti va parollar — HECH QACHON internetga yuklamang
+keystore/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+build/
+app/build/
+.gradle/
+APK/
