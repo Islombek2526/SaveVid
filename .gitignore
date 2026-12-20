@@ -7,3 +7,12 @@ local.properties
 build/
 app/build/
 .gradle/
+
+# EkranVaqti / QarzDaftari / Oyinlar uchun qo'shimcha himoya
+*.p12
+*.pem
+signing.properties
+.env
+.kotlin/
+.idea/
+*.iml
