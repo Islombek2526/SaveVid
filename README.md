@@ -62,6 +62,7 @@ Ilova ichida ochiq kodli [yt-dlp](https://github.com/yt-dlp/yt-dlp) ([youtubedl-
 | Ekran Vaqti 1.1 — ilovalardan foydalanish vaqti va parolli limit | [EkranVaqti](EkranVaqti) | [`APK/EkranVaqti.apk`](APK/EkranVaqti.apk) |
 | Qarz Daftari 1.0 — qarzlar, to'lovlar va eslatmalar | [QarzDaftari](QarzDaftari) | [`APK/QarzDaftari.apk`](APK/QarzDaftari.apk) |
 | O'yinlar 1.1 — Yugur!, Matematik poyga, So'z topish, Xotira o'yini | [Oyinlar](Oyinlar) | [`APK/Oyinlar.apk`](APK/Oyinlar.apk) |
+| O'zbek Ovoz 1.3 — matnni o'zbekcha ovozga aylantirish (internetsiz, o'z ovozingiz) | [OzbekOvoz](OzbekOvoz) | [`APK/OzbekOvoz_1.3.apk`](APK/OzbekOvoz_1.3.apk) |
 
 ---
 
