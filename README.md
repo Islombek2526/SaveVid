@@ -53,3 +53,9 @@ Imzo kaliti bu repozitoriyda **yo'q** (maxfiy). Yig'ish uchun:
 Tayyor APK: `app/build/outputs/apk/release/`
 
 Ilova ichida ochiq kodli [yt-dlp](https://github.com/yt-dlp/yt-dlp) ([youtubedl-android](https://github.com/JunkFood02/youtubedl-android) orqali) va FFmpeg ishlatilgan.
+
+## Shu repozitoriydagi boshqa ilovalar
+
+| Ilova | Papka | APK |
+|---|---|---|
+| Video muharriri 1.0.0 — offline AI bilan video montaj | [VideoMuharriri](VideoMuharriri) | [`APK/video-muharriri-v1.0.0-universal.apk`](APK/video-muharriri-v1.0.0-universal.apk) |

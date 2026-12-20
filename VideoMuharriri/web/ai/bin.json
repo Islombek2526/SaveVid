@@ -1,0 +1,33 @@
+{
+ "models/Xenova/whisper-tiny/onnx/encoder_model_quantized.onnx": {
+  "parts": [
+   "models/Xenova/whisper-tiny/onnx/encoder_model_quantized.onnx.b64.0.txt"
+  ],
+  "size": 10124910
+ },
+ "models/Xenova/whisper-tiny/onnx/decoder_model_merged_quantized.onnx": {
+  "parts": [
+   "models/Xenova/whisper-tiny/onnx/decoder_model_merged_quantized.onnx.b64.0.txt",
+   "models/Xenova/whisper-tiny/onnx/decoder_model_merged_quantized.onnx.b64.1.txt"
+  ],
+  "size": 30727765
+ },
+ "mp/selfie_segmentation_landscape.tflite": {
+  "parts": [
+   "mp/selfie_segmentation_landscape.tflite.b64.0.txt"
+  ],
+  "size": 249792
+ },
+ "mp/selfie_segmentation.tflite": {
+  "parts": [
+   "mp/selfie_segmentation.tflite.b64.0.txt"
+  ],
+  "size": 249024
+ },
+ "mp/selfie_segmentation.binarypb": {
+  "parts": [
+   "mp/selfie_segmentation.binarypb.b64.0.txt"
+  ],
+  "size": 362
+ }
+}
