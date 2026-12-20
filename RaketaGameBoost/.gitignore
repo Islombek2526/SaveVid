@@ -1,0 +1,28 @@
+# --- Maxfiy fayllar: HECH QACHON repozitoriyga qo'shilmaydi ---
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+local.properties
+.env
+.env.*
+
+# --- Qurilish natijalari va keshlar ---
+build/
+**/build/
+.gradle/
+**/.gradle/
+.kotlin/
+chiqish/
+*.apk
+*.aab
+*.apk.idsig
+output-metadata.json
+
+# --- IDE va tizim fayllari ---
+.idea/
+*.iml
+.DS_Store

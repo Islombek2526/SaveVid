@@ -63,6 +63,9 @@ Ilova ichida ochiq kodli [yt-dlp](https://github.com/yt-dlp/yt-dlp) ([youtubedl-
 | Qarz Daftari 1.0 — qarzlar, to'lovlar va eslatmalar | [QarzDaftari](QarzDaftari) | [`APK/QarzDaftari.apk`](APK/QarzDaftari.apk) |
 | O'yinlar 1.1 — Yugur!, Matematik poyga, So'z topish, Xotira o'yini | [Oyinlar](Oyinlar) | [`APK/Oyinlar.apk`](APK/Oyinlar.apk) |
 | O'zbek Ovoz 1.3 — matnni o'zbekcha ovozga aylantirish (internetsiz, o'z ovozingiz) | [OzbekOvoz](OzbekOvoz) | [`APK/OzbekOvoz_1.3.apk`](APK/OzbekOvoz_1.3.apk) |
+| Telefon Tozalagich 2.0 — bir bosishda kesh va keraksiz fayllarni tozalash (🚀 vidjet) | [TelefonTozalagich](TelefonTozalagich) | [`APK/TelefonTozalagich-v2.0.apk`](APK/TelefonTozalagich-v2.0.apk) |
+| Raketa Game Boost 1.0 — o'yin tezlashtirgich, FPS / ping / harorat paneli | [RaketaGameBoost](RaketaGameBoost) | [`APK/RaketaGameBoost-v1.0.apk`](APK/RaketaGameBoost-v1.0.apk) |
+| Radar Ogohlantirgich 1.0 — O'zbekiston kameralari haqida ovozli ogohlantirish | [RadarOgohlantirgich](RadarOgohlantirgich) | [`APK/RadarOgohlantirgich-v1.0.apk`](APK/RadarOgohlantirgich-v1.0.apk) |
 
 ---
 
