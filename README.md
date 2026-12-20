@@ -66,6 +66,7 @@ Ilova ichida ochiq kodli [yt-dlp](https://github.com/yt-dlp/yt-dlp) ([youtubedl-
 | Telefon Tozalagich 2.0 — bir bosishda kesh va keraksiz fayllarni tozalash (🚀 vidjet) | [TelefonTozalagich](TelefonTozalagich) | [`APK/TelefonTozalagich-v2.0.apk`](APK/TelefonTozalagich-v2.0.apk) |
 | Raketa Game Boost 1.0 — o'yin tezlashtirgich, FPS / ping / harorat paneli | [RaketaGameBoost](RaketaGameBoost) | [`APK/RaketaGameBoost-v1.0.apk`](APK/RaketaGameBoost-v1.0.apk) |
 | Radar Ogohlantirgich 1.0 — O'zbekiston kameralari haqida ovozli ogohlantirish | [RadarOgohlantirgich](RadarOgohlantirgich) | [`APK/RadarOgohlantirgich-v1.0.apk`](APK/RadarOgohlantirgich-v1.0.apk) |
+| AvtoDiag 1.2.0 — ELM327 adapter orqali avtomobil diagnostikasi va xizmat daftari (probeg, yoqilg'i, xarajatlar, hujjat muddatlari) | [AvtoDiag](AvtoDiag) | [`APK/AvtoDiag-1.2.0.apk`](APK/AvtoDiag-1.2.0.apk) |
 
 ---
 

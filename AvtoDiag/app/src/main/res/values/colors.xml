@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ilova asosiy rangi (Material 3 sxemasi shu rangdan) -->
+    <color name="brand_blue">#1565C0</color>
+    <color name="ic_launcher_background">@color/brand_blue</color>
+</resources>

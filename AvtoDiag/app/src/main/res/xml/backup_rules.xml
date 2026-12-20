@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 va undan eski: Google zaxirasiga baza, sozlamalar va rasmlar tushadi
+     (tiklashdan oldingi avtomatik nusxalar — files/backups/ — kiritilmaydi) -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="database" path="." />
+    <include domain="file" path="datastore/" />
+    <include domain="file" path="photos/" />
+</full-backup-content>
