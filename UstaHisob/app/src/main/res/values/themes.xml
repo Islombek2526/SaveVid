@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.UstaHisob" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#E8590C</item>
+    </style>
+</resources>

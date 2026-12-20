@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- uy silueti -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,30 L78,50 L72,50 L72,76 L36,76 L36,50 L30,50 Z"/>
+    <!-- g'isht qatorlari -->
+    <path android:fillColor="#E8590C" android:pathData="M41,56h12v6h-12zM55,56h12v6h-12zM47,64h14v6h-14z"/>
+</vector>
