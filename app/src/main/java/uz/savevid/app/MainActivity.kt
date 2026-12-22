@@ -153,7 +153,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 status("${platform.title}: video qidirilmoqda…")
                 withContext(Dispatchers.IO) {
-                    val req = YoutubeDLRequest(url).apply {
+                    val realUrl = LinkResolver.resolve(url)
+                    val req = YoutubeDLRequest(realUrl).apply {
                         addOption("-o", "${workDir.absolutePath}/%(extractor)s_%(id)s.%(ext)s")
                         addOption("--restrict-filenames")
                         // 1080p dan oshmaydigan eng yaxshi sifat (telefon xotirasini tejash uchun)
@@ -215,25 +216,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun friendlyError(url: String, e: Exception): String {
         val msg = e.message.orEmpty()
-        val lower = msg.lowercase()
-        return when {
+        val errorLine = msg.lines().lastOrNull { it.contains("ERROR") }?.trim()
+        val lower = (errorLine ?: msg).lowercase()
+        val detail = errorLine ?: msg.lines().firstOrNull { it.isNotBlank() }?.take(200)
+        val human = when {
             "sign in to confirm" in lower || "not a bot" in lower ->
                 "❌ YouTube vaqtincha yuklashni chekladi. «Yuklovchini yangilash» ni bosing " +
                         "yoki birozdan keyin qayta urinib ko'ring."
-            "age" in lower && "restrict" in lower ->
-                "❌ Bu video yosh cheklovli — uni yuklab bo'lmaydi."
+            "age-restricted" in lower || "age restricted" in lower ||
+                "confirm your age" in lower || "inappropriate for some users" in lower ->
+                "❌ Sayt bu videoni faqat akkauntga kirgan foydalanuvchilarga ko'rsatadi " +
+                        "(yosh tekshiruvi). Uni ilova orqali yuklab bo'lmaydi."
             "unsupported url" in lower ->
                 "❌ Bu havola qo'llab-quvvatlanmaydi."
-            "login" in lower || "private" in lower || "cookies" in lower || "rate-limit" in lower ->
+            "login required" in lower || "log in" in lower || "private video" in lower ||
+                "this video is private" in lower || "--cookies" in lower || "rate-limit" in lower ->
                 "❌ Video yopiq (private) yoki sayt kirishni talab qilmoqda. " +
                         "Faqat ommaviy (public) videolarni yuklash mumkin."
-            "unable to download" in lower || "network" in lower || "resolve" in lower ->
+            "unable to resolve host" in lower || "network is unreachable" in lower ||
+                "timed out" in lower || "connection reset" in lower ->
                 "❌ Internet bilan muammo. Ulanishni tekshirib, qayta urinib ko'ring."
-            else -> {
-                val lastLine = msg.lines().lastOrNull { it.contains("ERROR") } ?: msg.take(200)
-                "❌ Yuklab bo'lmadi. «Yuklovchini yangilash» ni bosib, qayta urinib ko'ring.\n\n$lastLine"
-            }
+            else ->
+                "❌ Yuklab bo'lmadi. «Yuklovchini yangilash» ni bosib, qayta urinib ko'ring."
         }
+        // Haqiqiy sababni ham ko'rsatamiz — foydalanuvchi uni yuborib yordam so'rashi mumkin
+        return if (detail.isNullOrBlank()) human else "$human\n\nTafsilot: $detail"
     }
 
     /** yt-dlp ni eng so'nggi versiyaga yangilaydi (saytlar o'zgarganda kerak bo'ladi). */
