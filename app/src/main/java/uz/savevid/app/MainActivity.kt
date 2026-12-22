@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     private var lastSaved: Uri? = null
     private var lastSavedIsImage = false
     private var pendingUrl: String? = null
+    private var loginPlatform: Security.Platform? = null
 
     private val storagePermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -48,11 +49,31 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
         setContentView(b.root)
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightStatusBars = true
 
         b.pasteBtn.setOnClickListener { pasteFromClipboard() }
         b.downloadBtn.setOnClickListener { onDownloadClicked() }
         b.updateBtn.setOnClickListener { updateEngine() }
         b.openGalleryBtn.setOnClickListener { openLastSaved() }
+        b.loginBtn.setOnClickListener {
+            val p = loginPlatform ?: return@setOnClickListener
+            val loginUrl = Accounts.loginUrl(p) ?: return@setOnClickListener
+            toast("Kirgandan keyin orqaga qaytib, «Yuklab olish» ni qayta bosing")
+            startActivity(
+                Intent(this, BrowserActivity::class.java).putExtra(BrowserActivity.EXTRA_START_URL, loginUrl)
+            )
+        }
+        b.logoutBtn.setOnClickListener {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Akkauntlardan chiqish")
+                .setMessage("Ilova brauzerida kirgan barcha saytlardan (Facebook, Instagram va h.k.) chiqasiz.")
+                .setNegativeButton("Bekor qilish", null)
+                .setPositiveButton("Chiqish") { _, _ ->
+                    Accounts.logoutAll(this) { runOnUiThread { toast("Barcha akkauntlardan chiqildi") } }
+                }
+                .show()
+        }
         b.browserBtn.setOnClickListener {
             if (genuine) startActivity(Intent(this, BrowserActivity::class.java))
         }
@@ -150,10 +171,15 @@ class MainActivity : AppCompatActivity() {
             }
 
             val workDir = File(cacheDir, "dl").apply { deleteRecursively(); mkdirs() }
+            // Foydalanuvchi ilova brauzerida shu saytga kirgan bo'lsa — cookie'larini ishlatamiz
+            val cookies = Accounts.cookieHeader(platform)
+            var cookieFile: File? = null
+            b.loginBtn.visibility = View.GONE
             try {
                 status("${platform.title}: video qidirilmoqda…")
                 withContext(Dispatchers.IO) {
                     val realUrl = LinkResolver.resolve(url)
+                    cookieFile = cookies?.let { Accounts.writeCookieFile(this@MainActivity, platform, it) }
                     val req = YoutubeDLRequest(realUrl).apply {
                         addOption("-o", "${workDir.absolutePath}/%(extractor)s_%(id)s.%(ext)s")
                         addOption("--restrict-filenames")
@@ -171,6 +197,7 @@ class MainActivity : AppCompatActivity() {
                         addOption("--no-exec")
                         // Havolada pleylist bo'lsa ham faqat shu videoni olamiz
                         if (platform in Security.singleVideo) addOption("--no-playlist")
+                        cookieFile?.let { addOption("--cookies", it.absolutePath) }
                     }
                     YoutubeDL.getInstance().execute(req, "dl") { progress, eta, _ ->
                         runOnUiThread {
@@ -207,11 +234,31 @@ class MainActivity : AppCompatActivity() {
                 b.urlInput.setText("")
             } catch (e: Exception) {
                 status(friendlyError(url, e))
+                if (needsLogin(e) && Accounts.supportsLogin(platform)) {
+                    loginPlatform = platform
+                    b.loginBtn.text =
+                        if (cookies == null) "${platform.title} akkauntiga kirish"
+                        else "${platform.title} akkauntiga qayta kirish"
+                    b.loginBtn.visibility = View.VISIBLE
+                    if (cookies != null) status(
+                        b.statusText.text.toString() + "\n\nAkkauntingizga kirgansiz, lekin sayt baribir " +
+                            "ruxsat bermadi. Akkauntingizda tug'ilgan sana to'g'ri ko'rsatilganini tekshiring."
+                    )
+                }
             } finally {
-                withContext(Dispatchers.IO) { workDir.deleteRecursively() }
+                withContext(Dispatchers.IO) {
+                    workDir.deleteRecursively()
+                    cookieFile?.delete()   // cookie fayli diskda qolmaydi
+                }
                 setBusy(false)
             }
         }
+    }
+
+    private fun needsLogin(e: Exception): Boolean {
+        val m = e.message.orEmpty().lowercase()
+        return "age-restricted" in m || "requires authentication" in m || "login required" in m ||
+            "log in" in m || "--cookies" in m || "confirm your age" in m
     }
 
     private fun friendlyError(url: String, e: Exception): String {

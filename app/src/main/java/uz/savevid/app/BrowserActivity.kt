@@ -39,6 +39,10 @@ import java.net.URLEncoder
  */
 class BrowserActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_START_URL = "uz.savevid.app.START_URL"
+    }
+
     private lateinit var b: ActivityBrowserBinding
     private var pendingDownload: (() -> Unit)? = null
 
@@ -92,7 +96,11 @@ class BrowserActivity : AppCompatActivity() {
             }
         })
 
-        if (savedInstanceState == null) b.webView.loadUrl("https://www.google.com/")
+        if (savedInstanceState == null) {
+            val start = intent.getStringExtra(EXTRA_START_URL)
+                ?.takeIf { it.startsWith("https://") } ?: "https://www.google.com/"
+            b.webView.loadUrl(start)
+        }
         else b.webView.restoreState(savedInstanceState)
     }
 

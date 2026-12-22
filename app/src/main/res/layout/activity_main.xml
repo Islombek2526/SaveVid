@@ -3,6 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="true"
     android:fillViewport="true">
 
     <LinearLayout
@@ -80,18 +82,29 @@
                         android:layout_height="56dp"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:maxLines="1"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
                         android:text="Qo'yish"
-                        android:textSize="14sp" />
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeTextType="uniform" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/downloadBtn"
                         android:layout_width="0dp"
                         android:layout_height="56dp"
-                        android:layout_weight="2"
-                        android:text="Yuklab olish" />
+                        android:layout_weight="1.8"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:text="Yuklab olish"
+                        app:autoSizeMaxTextSize="16sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeTextType="uniform" />
                 </LinearLayout>
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -110,6 +123,13 @@
                     android:layout_marginTop="10dp"
                     android:textColor="@color/muted"
                     android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/loginBtn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/openGalleryBtn"
@@ -193,7 +213,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:lineSpacingExtra="4dp"
-                    android:text="1. Videoni oching: YouTube, Instagram, Facebook, TikTok, OK.ru, VK, Rutube, X (Twitter), Vimeo, Dailymotion, Pinterest, Reddit yoki Google Drive.\n2. «Ulashish» → «Havolani nusxalash» (YouTube: «Ulashish» → «Nusxa olish») ni bosing.\n3. Bu yerga qaytib «Qo'yish», so'ng «Yuklab olish» ni bosing.\n\nYoki: «Ulashish» menyusidan to'g'ridan-to'g'ri SaveVid ni tanlang — yuklash o'zi boshlanadi.\n\nVideo galereyada «Movies/SaveVid» albomiga saqlanadi."
+                    android:text="1. Videoni oching: YouTube, Instagram, Facebook, TikTok, OK.ru, VK, Rutube, X (Twitter), Vimeo, Dailymotion, Pinterest, Reddit yoki Google Drive.\n2. «Ulashish» → «Havolani nusxalash» (YouTube: «Ulashish» → «Nusxa olish») ni bosing.\n3. Bu yerga qaytib «Qo'yish», so'ng «Yuklab olish» ni bosing.\n\nYoki: «Ulashish» menyusidan to'g'ridan-to'g'ri SaveVid ni tanlang — yuklash o'zi boshlanadi.\n\nVideo galereyada «Movies/SaveVid» albomiga saqlanadi.\n\n18+ yoki yopiq videolar uchun ilova sizdan o'sha saytga kirishni so'raydi. Parolni faqat saytning o'z sahifasiga kiritasiz — ilova uni ko'rmaydi."
                     android:textColor="@color/muted"
                     android:textSize="14sp" />
 
@@ -204,6 +224,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Yuklovchini yangilash" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/logoutBtn"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Akkauntlardan chiqish" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
