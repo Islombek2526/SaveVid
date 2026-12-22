@@ -64,10 +64,12 @@ public class MainActivity extends Activity {
 
     // ---------- ko'rinishlar
     FrameLayout content;
-    static final int TABS = 6;
+    static final int TABS = 8, TAB_SETTINGS = 5, TAB_AUTO = 6, TAB_STUDIO = 7;
     final ScrollView[] pages = new ScrollView[TABS];
     final TextView[] tabs = new TextView[TABS];
     RecordPage recordPage;
+    AutoPage autoPage;
+    StudioPage studioPage;
 
     // Ovoz
     Spinner voiceSp, modelSp;
@@ -95,6 +97,7 @@ public class MainActivity extends Activity {
     TextView sfxDurLbl, sfxInfLbl, sfxStatus, sfxResultTitle;
     ProgressBar sfxProgress;
     LinearLayout sfxResult;
+    CheckBox sfxLoop;
 
     // Tarix
     LinearLayout historyList;
@@ -126,10 +129,14 @@ public class MainActivity extends Activity {
         recordPage = new RecordPage(this);
         pages[4] = page(recordPage.build());
         pages[5] = page(buildSettings());
+        autoPage = new AutoPage(this);
+        pages[6] = page(autoPage.build());
+        studioPage = new StudioPage(this);
+        pages[7] = page(studioPage.build());
         for (ScrollView s : pages) content.addView(s);
 
         boolean hasKey = !key().isEmpty();
-        showTab(hasKey || offline() ? 0 : 5);
+        showTab(hasKey || offline() ? 0 : TAB_SETTINGS);
         if (hasKey) loadVoices(false);
         if (Local.recover(this)) {
             toast("Oxirgi model o'rnatilishi tugallanmagan edi — avvalgi modelga qaytildi");
@@ -152,6 +159,8 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (recordPage != null) recordPage.onHide();
+        if (autoPage != null) autoPage.onHide();
+        if (studioPage != null) studioPage.onHide();
     }
 
     @Override
@@ -159,6 +168,8 @@ public class MainActivity extends Activity {
         super.onDestroy();
         stopPlayer();
         bg.shutdownNow();
+        if (autoPage != null) autoPage.ex.shutdownNow();
+        if (studioPage != null) { studioPage.stop(); studioPage.ex.shutdownNow(); }
     }
 
     String key() { return prefs.getString("key", ""); }
@@ -365,23 +376,30 @@ public class MainActivity extends Activity {
     // =================================================================== Tab bar
 
     View buildTabBar() {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setFillViewport(true);
+        hs.setBackgroundColor(CARD);
+        hs.setElevation(dp(8));
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackgroundColor(CARD);
-        bar.setElevation(dp(8));
-        String[] icons = {"🎙", "🎬", "🔔", "📁", "🎤", "⚙️"};
-        String[] names = {"Ovoz", "Video", "Effekt", "Tarix", "Yozish", "Sozlama"};
-        for (int i = 0; i < TABS; i++) {
+        hs.addView(bar, new FrameLayout.LayoutParams(-2, -1));
+        String[] icons = {"🎙", "🎬", "🔔", "📁", "🎤", "⚙️", "🤖", "🎛"};
+        String[] names = {"Ovoz", "Video", "Effekt", "Tarix", "Yozish", "Sozlama", "Avto video", "Studiya"};
+        int[] order = {0, TAB_AUTO, TAB_STUDIO, 1, 2, 3, 4, TAB_SETTINGS};
+        int w = Math.max(dp(62), getResources().getDisplayMetrics().widthPixels / 6);
+        for (int i : order) {
             TextView t = new TextView(this);
             t.setText(icons[i] + "\n" + names[i]);
             t.setGravity(Gravity.CENTER);
             t.setTextSize(11);
+            t.setSingleLine(false);
             final int k = i;
             t.setOnClickListener(v -> showTab(k));
-            bar.addView(t, new LinearLayout.LayoutParams(0, -1, 1));
+            bar.addView(t, new LinearLayout.LayoutParams(w, -1));
             tabs[i] = t;
         }
-        return bar;
+        return hs;
     }
 
     void showTab(int k) {
@@ -392,6 +410,8 @@ public class MainActivity extends Activity {
             tabs[i].setTypeface(i == k ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
         if (k == 3) refreshHistory();
+        if (k == TAB_AUTO) autoPage.onShow(); else if (autoPage != null) autoPage.onHide();
+        if (k == TAB_STUDIO) studioPage.onShow(); else if (studioPage != null) studioPage.onHide();
         if (k != 1) {
             if (vPreview != null) vPreview.pause();
             if (vResultView != null) vResultView.pause();
@@ -571,7 +591,7 @@ public class MainActivity extends Activity {
     }
 
     void loadVoices(boolean userAsked) {
-        if (key().isEmpty()) { if (userAsked) { toast("Avval API kalitini kiriting"); showTab(5); } return; }
+        if (key().isEmpty()) { if (userAsked) { toast("Avval API kalitini kiriting"); showTab(TAB_SETTINGS); } return; }
         voiceHint.setText("Ovozlar yuklanmoqda…");
         Eleven api = new Eleven(key());
         bg.execute(() -> {
@@ -594,6 +614,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < vs.size(); i++) if (vs.get(i).id.equals(saved)) sel = i;
         if (sel < 0) for (int i = 0; i < vs.size(); i++) if (vs.get(i).info.startsWith("ayol")) { sel = i; break; }
         if (sel >= 0) voiceSp.setSelection(sel);
+        if (studioPage != null) studioPage.onShow();
         voiceHint.setText(vs.size() + " ta ovoz. “▶ Namuna” bilan tinglab ko'ring. Ko'proq ovozni elevenlabs.io Voice Library'dan “My Voices” ga qo'shing.");
     }
 
@@ -624,7 +645,7 @@ public class MainActivity extends Activity {
         String text = textIn.getText().toString().trim();
         if (text.isEmpty()) { setStatus(ttsStatus, "Matn kiriting", true); return; }
         if (offline()) { generateLocal(text); return; }
-        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(5); return; }
+        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(TAB_SETTINGS); return; }
         Eleven.Voice v = selectedVoice();
         if (v == null) { setStatus(ttsStatus, "Ovoz tanlanmagan. ↻ Ovozlarni yangilash ni bosing.", true); return; }
         Eleven.Model m = Eleven.MODELS[modelSp.getSelectedItemPosition()];
@@ -1011,7 +1032,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        if (res != RESULT_OK || data == null) return;
+        if (req == AutoPage.REQ_SCENE_IMG || req == AutoPage.REQ_MUSIC) { autoPage.onResult(req, data); return; }
+        if (req >= StudioPage.REQ_CLONE && req <= StudioPage.REQ_SRT) { studioPage.onResult(req, data); return; }
+        if (data.getData() == null) return;
         Uri u = data.getData();
         if (req == REQ_MODEL) { importModel(u); return; }
         try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
@@ -1108,7 +1132,7 @@ public class MainActivity extends Activity {
 
     void transcribeVideo() {
         if (videoUri == null) { toast("Avval videoni tanlang"); return; }
-        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(5); return; }
+        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(TAB_SETTINGS); return; }
         if (busy) return;
         String[] langs = {"O'zbek tili", "Rus tili", "Ingliz tili", "Avtomatik aniqlash"};
         String[] codes = {"uz", "ru", "en", null};
@@ -1171,6 +1195,9 @@ public class MainActivity extends Activity {
         sfxDurLbl = o[0];
         sfxInf = slider(c, "Tavsifga aniq rioya qilish", 100, 30, v -> v + "%", o, null);
         sfxInfLbl = o[0];
+        sfxLoop = new CheckBox(this);
+        sfxLoop.setText("🔁 Uzluksiz takrorlanadigan (loop) — fon uchun");
+        c.addView(sfxLoop);
 
         button(p, "🔔  Effekt yaratish", true, v -> generateSfx());
         sfxProgress = progress(p, false);
@@ -1191,17 +1218,18 @@ public class MainActivity extends Activity {
         if (busy) return;
         String prompt = sfxIn.getText().toString().trim();
         if (prompt.isEmpty()) { setStatus(sfxStatus, "Tavsif yozing", true); return; }
-        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(5); return; }
+        if (key().isEmpty()) { toast("Avval API kalitini kiriting"); showTab(TAB_SETTINGS); return; }
         busy = true;
         stopPlayer();
         float dur = sfxDur.getProgress() / 2f;
         float inf = sfxInf.getProgress() / 100f;
+        boolean loop = sfxLoop.isChecked();
         Eleven api = new Eleven(key());
         sfxProgress.setVisibility(View.VISIBLE);
         setStatus(sfxStatus, "Effekt yaratilmoqda…", false);
         bg.execute(() -> {
             try {
-                float[] pcm = api.soundEffect(prompt, dur, inf);
+                float[] pcm = api.soundEffect(prompt, dur, inf, loop);
                 Store.Item it = Store.add(this, pcm, "effekt", prompt, "");
                 ui.post(() -> {
                     lastSfx = it;
@@ -1310,6 +1338,29 @@ public class MainActivity extends Activity {
         button(c, "Saqlash va tekshirish", true, v -> saveKey());
         setStatus = status(c);
 
+        LinearLayout g = card(p);
+        bold(g, "Google Gemini kaliti (ixtiyoriy)");
+        label(g, "“🤖 Avto video” ssenariy va rasmlarni bepul AI bilan kalitsiz ham yaratadi. Gemini kaliti bo'lsa, ssenariy sifatliroq va barqarorroq bo'ladi.\n1) aistudio.google.com saytiga Google hisobingiz bilan kiring\n2) “Get API key” → “Create API key”\n3) Kalitni shu yerga joylang", 13, MUTED);
+        EditText gIn = new EditText(this);
+        gIn.setHint("AIza…");
+        gIn.setSingleLine(true);
+        gIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        gIn.setText(prefs.getString("gkey", ""));
+        g.addView(gIn, new LinearLayout.LayoutParams(-1, -2));
+        TextView gSt = status(g);
+        button(g, "Saqlash va tekshirish", false, v -> {
+            String gk = gIn.getText().toString().trim();
+            prefs.edit().putString("gkey", gk).apply();
+            if (gk.isEmpty()) { setStatus(gSt, "Kalit o'chirildi — bepul AI ishlatiladi", false); return; }
+            setStatus(gSt, "Tekshirilmoqda…", false);
+            bg.execute(() -> {
+                try {
+                    new Ai(gk).text("Reply with one word: OK", false);
+                    ui.post(() -> { setStatus(gSt, "✓ Gemini kaliti ishlayapti", false); gSt.setTextColor(OK); });
+                } catch (Throwable e) { ui.post(() -> setStatus(gSt, err(e), true)); }
+            });
+        });
+
         LinearLayout u = card(p);
         bold(u, "Hisob");
         usageLbl = label(u, "—", 14, TEXT);
@@ -1323,7 +1374,7 @@ public class MainActivity extends Activity {
                 + "• Lotin yoki kirill — qaysi biri yaxshiroq o'qilishini sinab ko'ring.\n"
                 + "• Video bo'limida “Avtomatik” rejim ovoz va video uzunligini o'zi moslaydi: kichik farqda ovoz tezligi, katta farqda video tezligi yoki takrorlash ishlatiladi.\n"
                 + "• Ovoz videodan oldin boshlanib ketsa, “Ovoz boshlanishi” bilan kechiktiring.", 13, MUTED);
-        label(p, "O'zbek Ovoz 1.3", 12, MUTED).setGravity(Gravity.CENTER);
+        label(p, "O'zbek Ovoz 1.4", 12, MUTED).setGravity(Gravity.CENTER);
         if (!key().isEmpty()) checkUsage();
         return p;
     }
